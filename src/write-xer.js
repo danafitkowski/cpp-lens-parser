@@ -22,7 +22,13 @@
  * neutralizes programmatically-built models (anonymizer tokens, half-step
  * output, multi-line memo text) that would otherwise emit a malformed XER.
  *
+ * Line endings: by default lines are joined with '\n' and a final '\n' is
+ * appended. Pass `opts.eol = '\r\n'` to write CRLF (so a CRLF input can be
+ * saved back byte for byte) and `opts.finalNewline = false` to omit the
+ * trailing line ending after %E.
+ *
  * @param {object} model
+ * @param {{eol?: '\n' | '\r\n', finalNewline?: boolean}} [opts]
  * @returns {string}
  */
 
@@ -35,7 +41,9 @@ function _cell(v) {
   return s.replace(/[\t\r\n]+/g, ' ');
 }
 
-export function writeXer(model) {
+export function writeXer(model, opts = {}) {
+  const eol = opts.eol ?? '\n';
+  const finalNewline = opts.finalNewline ?? true;
   const lines = [];
 
   // ERMHDR
@@ -76,5 +84,5 @@ export function writeXer(model) {
   // Final %E
   lines.push('%E');
 
-  return lines.join('\n') + '\n';
+  return lines.join(eol) + (finalNewline ? eol : '');
 }

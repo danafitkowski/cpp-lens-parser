@@ -101,6 +101,25 @@ tasks[0].task_name = 'Renamed activity';
 const updatedXer = writeXer(model);
 ```
 
+## Line endings when writing
+
+`writeXer(model, opts)` takes two optional settings:
+
+- `eol`: the line ending placed between lines. Default `'
+'`. Pass `'
+'` to write CRLF, for example to save a CRLF file back byte for byte.
+- `finalNewline`: whether a line ending follows the last line (`%E`). Default `true`. Pass `false` to leave it off.
+
+With no options the output is the same as before: `
+` between lines and one `
+` at the end.
+
+```js
+const crlf = writeXer(model, { eol: '
+' });
+const noTrailing = writeXer(model, { finalNewline: false });
+```
+
 ## Model shape
 
 `parseXer` returns the canonical Python parser shape:

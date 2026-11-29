@@ -1,3 +1,12 @@
+/** Collapse embedded TSV delimiters so a cell can't break row/column framing. */
+function _cell(v) {
+  if (v == null) return '';
+  const s = String(v);
+  // Fast path: no delimiter, return as-is (avoids regex alloc on the common case).
+  if (s.indexOf('\t') === -1 && s.indexOf('\n') === -1 && s.indexOf('\r') === -1) return s;
+  return s.replace(/[\t\r\n]+/g, ' ');
+}
+
 /**
  * Serialize a parsed Lens model back to XER text. Round-trip-safe: parsing
  * the output produces a model equivalent to the input (ermhdr + tables).
@@ -31,16 +40,6 @@
  * @param {{eol?: '\n' | '\r\n', finalNewline?: boolean}} [opts]
  * @returns {string}
  */
-
-/** Collapse embedded TSV delimiters so a cell can't break row/column framing. */
-function _cell(v) {
-  if (v == null) return '';
-  const s = String(v);
-  // Fast path: no delimiter, return as-is (avoids regex alloc on the common case).
-  if (s.indexOf('\t') === -1 && s.indexOf('\n') === -1 && s.indexOf('\r') === -1) return s;
-  return s.replace(/[\t\r\n]+/g, ' ');
-}
-
 export function writeXer(model, opts = {}) {
   const eol = opts.eol ?? '\n';
   const finalNewline = opts.finalNewline ?? true;
